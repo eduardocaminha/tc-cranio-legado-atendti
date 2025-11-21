@@ -90,6 +90,8 @@ Palavras ignoradas na busca: E, DE, DO, DA, DOS, DAS, EM, NA, NO, NAS, NOS, COM,
 ```
 tc-cranio-legado-atendti/
 ├── README.md                           # Este arquivo
+├── INSTRUCOES.md                       # Guia de setup
+├── requirements.txt                    # Dependências Python
 ├── 01_processar_tc_cranio_legado.py   # Notebook principal
 ├── Legado_PSC.csv                      # Dados fonte PSC (a adicionar)
 ├── Legado_HSP.csv                      # Dados fonte HSP (a adicionar)
@@ -127,9 +129,22 @@ Executar todas as células do notebook `01_processar_tc_cranio_legado.py` no Dat
 
 ## 📝 Dependências
 
-- PySpark
-- unidecode
-- pandas
+- PySpark (já incluído no Databricks)
+- unidecode (instalado via `%pip install` no notebook)
+- pandas (já incluído no Databricks)
+
+### Instalação
+
+As dependências são instaladas automaticamente no notebook através de:
+```python
+%pip install unidecode
+%restart_python
+```
+
+Ou instale manualmente via `requirements.txt`:
+```bash
+pip install -r requirements.txt
+```
 
 ## 💡 Observações
 

@@ -12,7 +12,20 @@
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 1. Imports e Configuração
+# MAGIC ## 1. Instalação de Dependências
+
+# COMMAND ----------
+
+# MAGIC %pip install unidecode
+
+# COMMAND ----------
+
+# MAGIC %restart_python
+
+# COMMAND ----------
+
+# MAGIC %md
+# MAGIC ## 2. Imports e Configuração
 
 # COMMAND ----------
 
@@ -29,7 +42,7 @@ print("✅ Bibliotecas importadas!")
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 2. Configuração
+# MAGIC ## 3. Configuração
 
 # COMMAND ----------
 
@@ -52,7 +65,7 @@ print(f"   Output CSV: {PATH_OUTPUT_CSV}")
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 3. Lista de Achados
+# MAGIC ## 4. Lista de Achados
 
 # COMMAND ----------
 
@@ -96,7 +109,7 @@ for i, achado in enumerate(achados[:5], 1):
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 4. Funções de Normalização e Regex
+# MAGIC ## 5. Funções de Normalização e Regex
 
 # COMMAND ----------
 
@@ -145,12 +158,12 @@ print("✅ Funções de normalização registradas")
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 5. ETAPA BRONZE - Unificar Arquivos Legado
+# MAGIC ## 6. ETAPA BRONZE - Unificar Arquivos Legado
 
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ### 5.1. Carregar e Unificar Arquivos
+# MAGIC ### 6.1. Carregar e Unificar Arquivos
 
 # COMMAND ----------
 
@@ -190,7 +203,7 @@ print(f"   Total Unificado: {df_bronze.count():,}")
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ### 5.2. Visualizar Schema e Amostra
+# MAGIC ### 6.2. Visualizar Schema e Amostra
 
 # COMMAND ----------
 
@@ -203,7 +216,7 @@ display(df_bronze.limit(5))
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ### 5.3. Salvar Tabela Bronze
+# MAGIC ### 6.3. Salvar Tabela Bronze
 
 # COMMAND ----------
 
@@ -216,12 +229,12 @@ print(f"   Total de registros: {df_bronze.count():,}")
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 6. ETAPA SILVER - Buscar Achados nos Laudos
+# MAGIC ## 7. ETAPA SILVER - Buscar Achados nos Laudos
 
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ### 6.1. Criar Estrutura de Busca
+# MAGIC ### 7.1. Criar Estrutura de Busca
 
 # COMMAND ----------
 
@@ -258,7 +271,7 @@ print(f"✅ Estrutura de busca criada com {len(search_terms_structs)} termos")
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ### 6.2. Aplicar Busca nos Laudos
+# MAGIC ### 7.2. Aplicar Busca nos Laudos
 
 # COMMAND ----------
 
@@ -326,7 +339,7 @@ print(f"   Laudos com achados: {df_silver.count():,}")
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ### 6.3. Visualizar Resultados
+# MAGIC ### 7.3. Visualizar Resultados
 
 # COMMAND ----------
 
@@ -350,7 +363,7 @@ display(
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ### 6.4. Salvar Tabela Silver
+# MAGIC ### 7.4. Salvar Tabela Silver
 
 # COMMAND ----------
 
@@ -373,7 +386,7 @@ print(f"   Total de registros: {df_silver_final.count():,}")
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 7. Exportar CSV
+# MAGIC ## 8. Exportar CSV
 
 # COMMAND ----------
 
@@ -395,7 +408,7 @@ print(df_export_pandas.head(10))
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 8. Resumo Final
+# MAGIC ## 9. Resumo Final
 
 # COMMAND ----------
 
