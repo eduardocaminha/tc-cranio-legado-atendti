@@ -195,10 +195,11 @@ df_bronze = df_psc.union(df_hsp)
 # Adicionar timestamp de processamento
 df_bronze = df_bronze.withColumn("DT_PROCESSAMENTO", current_timestamp())
 
+count_bronze = df_bronze.count()
 print(f"📊 Dados Bronze:")
 print(f"   Total PSC: {count_psc:,}")
 print(f"   Total HSP: {count_hsp:,}")
-print(f"   Total Unificado: {df_bronze.count():,}")
+print(f"   Total Unificado: {count_bronze:,}")
 
 # COMMAND ----------
 
@@ -224,7 +225,7 @@ display(df_bronze.limit(5))
 df_bronze.write.format("delta").mode("overwrite").saveAsTable(TABELA_BRONZE)
 
 print(f"✅ Tabela Bronze salva: {TABELA_BRONZE}")
-print(f"   Total de registros: {df_bronze.count():,}")
+print(f"   Total de registros: {count_bronze:,}")
 
 # COMMAND ----------
 
@@ -334,7 +335,8 @@ df_silver = df_silver.withColumn(
 )
 
 print(f"✅ Busca aplicada!")
-print(f"   Laudos com achados: {df_silver.count():,}")
+count_silver = df_silver.count()
+print(f"   Laudos com achados: {count_silver:,}")
 
 # COMMAND ----------
 
@@ -380,8 +382,9 @@ df_silver_final = df_silver.select(
 # Salvar como Delta
 df_silver_final.write.format("delta").mode("overwrite").saveAsTable(TABELA_SILVER)
 
+count_silver_final = df_silver_final.count()
 print(f"✅ Tabela Silver salva: {TABELA_SILVER}")
-print(f"   Total de registros: {df_silver_final.count():,}")
+print(f"   Total de registros: {count_silver_final:,}")
 
 # COMMAND ----------
 
