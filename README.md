@@ -99,16 +99,18 @@ tc-cranio-legado-atendti/
 ## 🚀 Como Executar
 
 ### 1. Preparar Dados
-Colocar os arquivos CSV na pasta:
+Upload dos arquivos CSV para o Databricks Workspace:
 - `/Workspace/Innovation/t_eduardo.caminha/tc-cranio-legado-atendti/Legado_PSC.csv`
 - `/Workspace/Innovation/t_eduardo.caminha/tc-cranio-legado-atendti/Legado_HSP.csv`
+
+💡 **Os CSVs são lidos diretamente** - não precisa conexão com o lake!
 
 ### 2. Executar Notebook
 Executar todas as células do notebook `01_processar_tc_cranio_legado.py` no Databricks.
 
 ### 3. Verificar Resultados
-- Tabela Bronze: dados unificados
-- Tabela Silver: laudos com achados
+- Tabela Bronze Delta: dados unificados
+- Tabela Silver Delta: laudos com achados
 - CSV: download do arquivo `output_achados.csv`
 
 ## 📊 Outputs Esperados
@@ -123,17 +125,17 @@ Executar todas as células do notebook `01_processar_tc_cranio_legado.py` no Dat
 - DS_LAUDO_MEDICO
 - Apenas laudos com pelo menos um achado
 
-## 🔐 Credenciais
-
-O notebook utiliza:
-- Secret Scope: `INNOVATION_RAW`
-- Usuário: `USR_PROD_INFORMATICA_SAUDE`
-
 ## 📝 Dependências
 
 - PySpark
 - unidecode
 - pandas
+
+## 💡 Observações
+
+- **Sem conexão com lake**: os CSVs são lidos diretamente do DBFS
+- **Tabelas Delta**: geradas no catálogo `innovation_dev`
+- **Encoding**: UTF-8 com suporte a acentos
 
 ## 👨‍💻 Autor
 

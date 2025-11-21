@@ -12,11 +12,7 @@
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 1. Conexão com Datalake
-
-# COMMAND ----------
-
-# MAGIC %run /Workspace/Libraries/Lake
+# MAGIC ## 1. Imports e Configuração
 
 # COMMAND ----------
 
@@ -28,16 +24,7 @@ import pandas as pd
 import re
 from unidecode import unidecode
 
-# Conectar ao datalake
-connect_to_datalake(
-    username="USR_PROD_INFORMATICA_SAUDE",
-    password=dbutils.secrets.get(scope="INNOVATION_RAW", key="USR_PROD_INFORMATICA_SAUDE"),
-    layer="RAWZN",
-    level="LOW",
-    dbx_secret_scope="INNOVATION_RAW" 
-)
-
-print("✅ Conexão estabelecida!")
+print("✅ Bibliotecas importadas!")
 
 # COMMAND ----------
 
@@ -167,12 +154,24 @@ print("✅ Funções de normalização registradas")
 
 # COMMAND ----------
 
-# Carregar PSC
-df_psc = spark.read.csv(PATH_PSC, header=True, inferSchema=True)
+# Carregar PSC do DBFS
+df_psc = spark.read.csv(
+    PATH_PSC.replace("/Workspace", "/dbfs/Workspace"), 
+    header=True, 
+    inferSchema=True,
+    encoding="UTF-8",
+    sep=","
+)
 df_psc = df_psc.withColumn("FONTE", lit("PSC"))
 
-# Carregar HSP
-df_hsp = spark.read.csv(PATH_HSP, header=True, inferSchema=True)
+# Carregar HSP do DBFS
+df_hsp = spark.read.csv(
+    PATH_HSP.replace("/Workspace", "/dbfs/Workspace"), 
+    header=True, 
+    inferSchema=True,
+    encoding="UTF-8",
+    sep=","
+)
 df_hsp = df_hsp.withColumn("FONTE", lit("HSP"))
 
 # Unificar
