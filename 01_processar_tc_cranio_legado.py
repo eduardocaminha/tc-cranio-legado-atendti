@@ -168,22 +168,45 @@ print("✅ Funções de normalização registradas")
 # COMMAND ----------
 
 # Carregar PSC usando file:/ para Workspace files
+# Configurações baseadas na exportação: delimitador vírgula, aspas duplas, UTF-8, com cabeçalho
 df_psc = spark.read.format("csv") \
     .option("header", "true") \
     .option("inferSchema", "true") \
     .option("encoding", "UTF-8") \
     .option("sep", ",") \
+    .option("quote", "\"") \
+    .option("escape", "\"") \
+    .option("multiLine", "true") \
+    .option("ignoreLeadingWhiteSpace", "true") \
+    .option("ignoreTrailingWhiteSpace", "true") \
     .load(f"file:{PATH_PSC.replace('/Workspace', '/Workspace')}")
 df_psc = df_psc.withColumn("FONTE", lit("PSC"))
 
 # Carregar HSP usando file:/ para Workspace files
+# Configurações baseadas na exportação: delimitador vírgula, aspas duplas, UTF-8, com cabeçalho
 df_hsp = spark.read.format("csv") \
     .option("header", "true") \
     .option("inferSchema", "true") \
     .option("encoding", "UTF-8") \
     .option("sep", ",") \
+    .option("quote", "\"") \
+    .option("escape", "\"") \
+    .option("multiLine", "true") \
+    .option("ignoreLeadingWhiteSpace", "true") \
+    .option("ignoreTrailingWhiteSpace", "true") \
     .load(f"file:{PATH_HSP.replace('/Workspace', '/Workspace')}")
 df_hsp = df_hsp.withColumn("FONTE", lit("HSP"))
+
+# Verificar schema e amostra dos dados carregados
+print("📋 Schema PSC:")
+df_psc.printSchema()
+print("\n📄 Amostra PSC (3 registros):")
+display(df_psc.limit(3))
+
+print("\n📋 Schema HSP:")
+df_hsp.printSchema()
+print("\n📄 Amostra HSP (3 registros):")
+display(df_hsp.limit(3))
 
 # Contar antes de unificar
 count_psc = df_psc.count()
