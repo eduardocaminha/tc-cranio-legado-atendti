@@ -154,25 +154,27 @@ print("✅ Funções de normalização registradas")
 
 # COMMAND ----------
 
-# Carregar PSC do DBFS
-df_psc = spark.read.csv(
-    PATH_PSC.replace("/Workspace", "/dbfs/Workspace"), 
-    header=True, 
-    inferSchema=True,
-    encoding="UTF-8",
-    sep=","
-)
+# Carregar PSC usando file:/ para Workspace files
+df_psc = spark.read.format("csv") \
+    .option("header", "true") \
+    .option("inferSchema", "true") \
+    .option("encoding", "UTF-8") \
+    .option("sep", ",") \
+    .load(f"file:{PATH_PSC.replace('/Workspace', '/Workspace')}")
 df_psc = df_psc.withColumn("FONTE", lit("PSC"))
 
-# Carregar HSP do DBFS
-df_hsp = spark.read.csv(
-    PATH_HSP.replace("/Workspace", "/dbfs/Workspace"), 
-    header=True, 
-    inferSchema=True,
-    encoding="UTF-8",
-    sep=","
-)
+# Carregar HSP usando file:/ para Workspace files
+df_hsp = spark.read.format("csv") \
+    .option("header", "true") \
+    .option("inferSchema", "true") \
+    .option("encoding", "UTF-8") \
+    .option("sep", ",") \
+    .load(f"file:{PATH_HSP.replace('/Workspace', '/Workspace')}")
 df_hsp = df_hsp.withColumn("FONTE", lit("HSP"))
+
+# Contar antes de unificar
+count_psc = df_psc.count()
+count_hsp = df_hsp.count()
 
 # Unificar
 df_bronze = df_psc.union(df_hsp)
@@ -181,8 +183,8 @@ df_bronze = df_psc.union(df_hsp)
 df_bronze = df_bronze.withColumn("DT_PROCESSAMENTO", current_timestamp())
 
 print(f"📊 Dados Bronze:")
-print(f"   Total PSC: {df_psc.count():,}")
-print(f"   Total HSP: {df_hsp.count():,}")
+print(f"   Total PSC: {count_psc:,}")
+print(f"   Total HSP: {count_hsp:,}")
 print(f"   Total Unificado: {df_bronze.count():,}")
 
 # COMMAND ----------
