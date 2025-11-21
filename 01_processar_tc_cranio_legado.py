@@ -262,8 +262,8 @@ print(f"   Total de registros: {count_bronze:,}")
 
 # COMMAND ----------
 
-# Mapeamento dos Termos de Busca
-search_terms_structs = []
+# Mapeamento dos Termos de Busca (estrutura Python)
+search_terms_list = []
 
 for termo in achados:
     canonical = termo
@@ -276,21 +276,16 @@ for termo in achados:
     for w in words:
         rx = build_keyword_regex(w)
         if rx:  # Adiciona apenas se não for uma stop-word
-            keyword_regex_list.append(lit(rx))
+            keyword_regex_list.append(rx)
     
     # Adiciona a estrutura se ela tiver palavras-chave válidas
     if keyword_regex_list:
-        search_terms_structs.append(
-            struct(
-                lit(canonical).alias("canonical"),
-                array(keyword_regex_list).alias("keywords")  # Array simples de Regex
-            )
-        )
+        search_terms_list.append({
+            "canonical": canonical,
+            "keywords": keyword_regex_list
+        })
 
-# Converte a lista Python em um Array literal do Spark
-search_array_lit = array(search_terms_structs)
-
-print(f"✅ Estrutura de busca criada com {len(search_terms_structs)} termos")
+print(f"✅ Estrutura de busca criada com {len(search_terms_list)} termos")
 
 # COMMAND ----------
 
@@ -308,38 +303,40 @@ df_laudos = df_laudos.withColumn(
     normalize_udf(col("DS_LAUDO_MEDICO"))
 )
 
-# Função para verificar se todas as palavras-chave estão presentes
-def check_all_keywords_present(laudo_norm, keyword_array):
+# Função Python para buscar achados no laudo normalizado
+def buscar_achados(laudo_norm):
     """
-    Verifica se todas as palavras-chave (regex) do array estão presentes no laudo.
-    Retorna True se TODAS forem encontradas (lógica E).
+    Busca todos os achados que estão presentes no laudo.
+    Retorna lista de strings com os achados encontrados.
     """
-    if laudo_norm is None:
-        return False
+    if laudo_norm is None or laudo_norm == "":
+        return []
     
-    for keyword_regex in keyword_array:
-        if not re.search(keyword_regex, laudo_norm):
-            return False
+    achados_encontrados = []
     
-    return True
+    for termo_info in search_terms_list:
+        canonical = termo_info["canonical"]
+        keyword_regex_list = termo_info["keywords"]
+        
+        # Verifica se TODAS as palavras-chave estão presentes (lógica E)
+        todas_presentes = True
+        for keyword_regex in keyword_regex_list:
+            if not re.search(keyword_regex, laudo_norm):
+                todas_presentes = False
+                break
+        
+        if todas_presentes:
+            achados_encontrados.append(canonical)
+    
+    return achados_encontrados
 
 # Registrar UDF
-check_keywords_udf = udf(check_all_keywords_present, BooleanType())
+buscar_achados_udf = udf(buscar_achados, ArrayType(StringType()))
 
-# Aplicar busca para cada achado
+# Aplicar busca para cada laudo
 df_silver = df_laudos.withColumn(
     "ACHADOS_ENCONTRADOS",
-    expr(f"""
-        filter(
-            {search_array_lit},
-            term -> size(
-                filter(
-                    term.keywords,
-                    kw -> DS_LAUDO_NORMALIZADO rlike kw
-                )
-            ) = size(term.keywords)
-        )
-    """)
+    buscar_achados_udf(col("DS_LAUDO_NORMALIZADO"))
 )
 
 # Filtrar apenas laudos com achados
@@ -348,7 +345,7 @@ df_silver = df_silver.filter(size(col("ACHADOS_ENCONTRADOS")) > 0)
 # Extrair lista de achados como string
 df_silver = df_silver.withColumn(
     "LISTA_ACHADOS",
-    concat_ws("; ", expr("transform(ACHADOS_ENCONTRADOS, x -> x.canonical)"))
+    concat_ws("; ", col("ACHADOS_ENCONTRADOS"))
 )
 
 # Contar quantos achados
