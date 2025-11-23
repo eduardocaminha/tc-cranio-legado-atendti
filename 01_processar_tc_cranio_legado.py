@@ -354,6 +354,16 @@ df_silver = df_silver.withColumn(
     size(col("ACHADOS_ENCONTRADOS"))
 )
 
+# Criar ACCESSION_NUMBER (concatenação de CD_ATENDIMENTO + CD_OCORRENCIA + CD_ORDEM)
+df_silver = df_silver.withColumn(
+    "ACCESSION_NUMBER",
+    concat(
+        coalesce(col("CD_ATENDIMENTO").cast("string"), lit("")),
+        coalesce(col("CD_OCORRENCIA").cast("string"), lit("")),
+        coalesce(col("CD_ORDEM").cast("string"), lit(""))
+    )
+)
+
 print(f"✅ Busca aplicada!")
 count_silver = df_silver.count()
 print(f"   Laudos com achados: {count_silver:,}")
@@ -375,6 +385,7 @@ print("\n📄 Amostra de resultados:")
 display(
     df_silver.select(
         "CD_PACIENTE",
+        "ACCESSION_NUMBER",
         "FONTE",
         "QTD_ACHADOS",
         "LISTA_ACHADOS",
@@ -392,12 +403,20 @@ display(
 # Selecionar colunas finais
 df_silver_final = df_silver.select(
     "CD_PACIENTE",
+    "ACCESSION_NUMBER",
     "DS_LAUDO_MEDICO",
     "FONTE",
     "QTD_ACHADOS",
     "LISTA_ACHADOS",
     "DS_LAUDO_NORMALIZADO"
 ).withColumn("DT_PROCESSAMENTO", current_timestamp())
+
+# Deletar tabela silver existente se houver
+try:
+    spark.sql(f"DROP TABLE IF EXISTS {TABELA_SILVER}")
+    print(f"🗑️  Tabela Silver anterior deletada: {TABELA_SILVER}")
+except Exception as e:
+    print(f"ℹ️  Nenhuma tabela anterior encontrada ou erro ao deletar: {e}")
 
 # Salvar como Delta
 df_silver_final.write.format("delta").mode("overwrite").saveAsTable(TABELA_SILVER)
